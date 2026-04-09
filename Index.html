@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Falling Cute Game Fixed</title>
+<style>
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background-image: url('https://4kwallpapers.com/images/wallpapers/hello-kitty-3840x2160-9983.jpg');
+    background-size: cover;
+    background-position: center;
+    height: 100vh;
+    position: relative;
+}
+.gameItem {
+    width: 100px;
+    position: absolute;
+    cursor: pointer;
+    user-select: none;
+}
+#score, #lives {
+    position: absolute;
+    top: 10px;
+    font-size: 25px;
+    color: white;
+    text-shadow: 1px 1px black;
+}
+#score { left: 10px; }
+#lives { right: 10px; }
+.message {
+    position: absolute;
+    font-size: 24px;
+    color: #ff3399;
+    font-weight: bold;
+    pointer-events: none;
+    text-shadow: 2px 2px white;
+    animation: floatUp 1s forwards;
+}
+@keyframes floatUp {
+0% { opacity: 1; transform: translateY(0); }
+100% { opacity: 0; transform: translateY(-100px); }
+}
+#gameOverScreen {
+position: absolute;
+top: 0; left: 0;
+width: 100%; height: 100%;
+background: rgba(0,0,0,0.7);
+display: none;
+justify-content: center;
+align-items: center;
+flex-direction: column;
+color: white;
+font-size: 32px;
+}
+#restartBtn {
+margin-top: 20px;
+padding: 12px 25px;
+font-size: 24px;
+background: #ff66cc;
+color: white;
+border: none;
+border-radius: 8px;
+cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<div id="score">Score: 0</div>
+<div id="lives">Lives: 3</div>
+
+<div id="gameOverScreen">
+    <div>Game Over!</div>
+    <div id="finalScore"></div>
+    <button id="restartBtn">Restart</button>
+</div>
+
+<script>
+const scoreDisplay = document.getElementById('score');
+const livesDisplay = document.getElementById('lives');
+const gameOverScreen = document.getElementById('gameOverScreen');
+const finalScore = document.getElementById('finalScore');
+const restartBtn = document.getElementById('restartBtn');
+
+let score = 0;
+let lives = 3;
+let speed = 2;
+let isGameOver = false;
+
+const messages = ["Hito loves u 💖", "Beautiful 🌸", "Miss Niuli 🥰", "Cutie 😘"];
+const items = [];
+
+let maxItems = 1; // start with 1 falling image
+
+function updateItems() {
+    // Determine how many images should fall based on score
+    if (score >= 20) maxItems = 3;
+    else if (score >= 7) maxItems = 2;
+    else maxItems = 1;
+
+    while (items.length < maxItems) {
+        const item = document.createElement('img');
+        item.src = "https://i.postimg.cc/hGtxzr4H/IMG-20260407-165424.jpg";
+        item.classList.add('gameItem');
+        item.dataset.y = -100 - Math.random() * 300;
+        item.style.top = item.dataset.y + "px";
+        item.style.left = Math.random() * (window.innerWidth - 100) + "px";
+        document.body.appendChild(item);
+        items.push(item);
+
+        item.addEventListener('click', () => {
+            if (isGameOver) return;
+            score++;
+            speed = 2 + score * 0.2;
+            scoreDisplay.textContent = "Score: " + score;
+
+            const msg = document.createElement('div');
+            msg.className = "message";
+            msg.style.left = item.offsetLeft + "px";
+            msg.style.top = item.dataset.y - 30 + "px";
+            msg.textContent = messages[Math.floor(Math.random() * messages.length)];
+            document.body.appendChild(msg);
+            setTimeout(() => { msg.remove(); }, 1000);
+
+            resetItem(item);
+        });
+    }
+}
+
+function resetItem(item) {
+    item.dataset.y = -100 - Math.random() * 300;
+    item.style.top = item.dataset.y + "px";
+    item.style.left = Math.random() * (window.innerWidth - 100) + "px";
+}
+
+function fall() {
+    if (isGameOver) return;
+
+    updateItems(); // ensure correct number of falling items based on score
+
+    items.forEach(item => {
+        item.dataset.y = parseFloat(item.dataset.y) + speed * 0.5;
+        item.style.top = item.dataset.y + "px";
+
+        if (item.dataset.y > window.innerHeight) {
+            lives--;
+            livesDisplay.textContent = "Lives: " + lives;
+            resetItem(item);
+
+            if (lives <= 0) {
+                isGameOver = true;
+                finalScore.textContent = "Your Score: " + score;
+                gameOverScreen.style.display = "flex";
+            }
+        }
+    });
+
+    requestAnimationFrame(fall);
+}
+
+fall();
+
+restartBtn.addEventListener('click', () => {
+    score = 0;
+    lives = 3;
+    speed = 2;
+    maxItems = 1;
+    scoreDisplay.textContent = "Score: 0";
+    livesDisplay.textContent = "Lives: 3";
+    isGameOver = false;
+    items.forEach(resetItem);
+    gameOverScreen.style.display = "none";
+    fall();
+});
+</script>
+
+</body>
+</html>
